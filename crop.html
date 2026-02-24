@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart Predict - AI-Powered Farming Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #4caf50;
+            --secondary: #ffa000;
+            --secondary-dark: #ff6f00;
+            --text-dark: #263238;
+            --text-light: #78909c;
+            --background: #f8fdf0;
+            --card-bg: #ffffff;
+            --gradient-start: #2e7d32;
+            --gradient-end: #8bc34a;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-dark);
+            padding-top: 76px;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1625246333193-4e78b5d175fb?ixlib=rb-4.0.3') center/cover;
+            color: white;
+            padding: 6rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary) 0%, transparent 100%);
+            opacity: 0.3;
+        }
+        
+        .card {
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: none;
+            margin-bottom: 24px;
+            background-color: var(--card-bg);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            font-weight: 600;
+            border-bottom: 0;
+            padding: 1rem 1.5rem;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        
+        .dashboard-widget {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            height: 100%;
+        }
+        
+        .language-selector {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .language-selector:hover {
+            transform: scale(1.05);
+        }
+        
+        .chat-container {
+            height: 380px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        
+        .chat-message {
+            max-width: 80%;
+            margin-bottom: 16px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            animation: fadeIn 0.5s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            background-color: #e9ecef;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .crop-card {
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+        
+        .crop-card:hover {
+            border-left: 4px solid var(--secondary);
+            transform: translateX(5px);
+        }
+        
+        .sustainability-score {
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .recommendation-badge {
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: 14px;
+            margin-right: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 10px;
+            border-radius: 6px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .weather-icon {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        
+        .weather-icon:hover {
+            transform: scale(1.2);
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 16px;
+            margin-bottom: 28px;
+            font-weight: 700;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 70px;
+            height: 5px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            border-radius: 3px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 4rem 1rem;
+            }
+            
+            .display-4 {
+                font-size: 2.3rem;
+            }
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .risk-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .risk-low {
+            background-color: #4caf50;
+        }
+        
+        .risk-medium {
+            background-color: #ff9800;
+        }
+        
+        .risk-high {
+            background-color: #f44336;
+        }
+        
+        .floating-icon {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .stats-box {
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            background: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .stats-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .feature-card {
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            height: 100%;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .soil-dashboard {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .market-trend {
+            transition: all 0.3s;
+        }
+        
+        .market-trend:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.02);
+        }
+        
+        footer {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid var(--secondary);
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: var(--secondary); }
+        }
+        
+        /* Dashboard-specific styles */
+        #dashboard-page {
+            display: none;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(to right, var(--primary), var(--dark));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .dashboard-sidebar {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: var(--light);
+            color: var(--primary);
+        }
+        
+        .dashboard-main {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .dashboard-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dashboard-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .dashboard-card-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .dashboard-card-content {
+            height: 300px;
+        }
+        
+        .dashboard-full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .soil-icon {
+            background-color: #e8f5e9;
+            color: var(--primary);
+        }
+        
+        .weather-icon-small {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .crop-icon {
+            background-color: #fff3e0;
+            color: var(--secondary);
+        }
+        
+        .market-icon {
+            background-color: #fbe9e7;
+            color: #d84315;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .recommendation-card {
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+        
+        .recommendation-card h4 {
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .language-selector-dash {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .language-btn {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .language-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-main {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Recommendations page styles */
+        #recommendations-page {
+            display: none;
+        }
+
+        .recommendations-header {
+            background: linear-gradient(90deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .recommendations-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recommendations-logo i {
+            font-size: 28px;
+        }
+        
+        .recommendations-logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .recommendations-language-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recommendations-language-selector select {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: none;
+            background: white;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .recommendations-main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        
+        .recommendations-input-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .recommendations-input-section h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .recommendations-input-group {
+            margin-bottom: 15px;
+        }
+        
+        .recommendations-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .recommendations-input-group input, .recommendations-input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .recommendations-input-group input:focus, .recommendations-input-group select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .recommendations-btn {
+            background: linear-gradient(90deg, var(--primary-light) 0%, var(--gradient-end) 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendations-btn:hover {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .recommendations-results-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .recommendations-results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .recommendations-results-header h2 {
+            color: var(--primary);
+        }
+        
+        .recommendations-filter-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .recommendations-filter-options select {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .recommendations-crop-card {
+            display: flex;
+            background: #f9f9f9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .recommendations-crop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .recommendations-crop-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .recommendations-crop-details {
+            padding: 15px;
+            flex: 1;
+        }
+        
+        .recommendations-crop-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .recommendations-crop-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .recommendations-metric {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .recommendations-metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .recommendations-metric-label {
+            font-size: 14px;
+            color: #777;
+        }
+        
+        .recommendations-yield .recommendations-metric-value {
+            color: var(--secondary);
+        }
+        
+        .recommendations-profit .recommendations-metric-value {
+            color: var(--primary);
+        }
+        
+        .recommendations-sustainability .recommendations-metric-value {
+            color: #2196f3;
+        }
+        
+        .recommendations-crop-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .recommendations-action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .recommendations-details-btn {
+            background: #e8f5e9;
+            color: var(--primary);
+        }
+        
+        .recommendations-save-btn {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .recommendations-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .recommendations-offline-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--secondary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .recommendations-main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendations-crop-card {
+                flex-direction: column;
+            }
+            
+            .recommendations-crop-image {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .recommendations-crop-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-seedling me-2"></i>AgriSmart Predict
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#" data-page="landing-page"><i class="fas fa-home me-1"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-page="dashboard-page"><i class="fas fa-chart-line me-1"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-page="recommendations-page"><i class="fas fa-lightbulb me-1"></i> Recommendations</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-map-marked-alt me-1"></i> Regional Data</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-users me-1"></i> Community</a></li>
+                </ul>
+                <div class="d-flex">
+                    <div class="dropdown me-3">
+                        <a class="btn btn-outline-light dropdown-toggle language-selector" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-globe me-1"></i> English
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">English</a></li>
+                            <li><a class="dropdown-item" href="#">Español</a></li>
+                            <li><a class="dropdown-item" href="#">हिंदी</a></li>
+                            <li><a class="dropdown-item" href="#">中文</a></li>
+                        </ul>
+                    </div>
+                    <div class="position-relative me-3">
+                        <button class="btn btn-outline-light"><i class="fas fa-bell"></i></button>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <button class="btn btn-light"><i class="fas fa-user me-1"></i> Login</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page Content -->
+    <div id="landing-page">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="floating-icon">
+                    <i class="fas fa-leaf fa-4x mb-4" style="color: #ffc107;"></i>
+                </div>
+                <h1 class="display-4 fw-bold mb-4 typewriter">AI-Powered Farming Assistance</h1>
+                <p class="lead mb-4">Maximize your harvest with predictive analytics and personalized recommendations</p>
+                <button class="btn btn-lg btn-success me-2"><i class="fas fa-play-circle me-1"></i> Demo Prediction</button>
+                <button class="btn btn-lg btn-outline-light"><i class="fas fa-book me-1"></i> Learn More</button>
+            </div>
+        </section>
+
+        <!-- Stats Overview -->
+        <div class="container py-5">
+            <div class="row mb-5" data-aos="fade-up">
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-box">
+                        <h3 class="stats-number">12.5%</h3>
+                        <p class="text-muted">Average Yield Increase</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-box">
+                        <h3 class="stats-number">8,742</h3>
+                        <p class="text-muted">Farmers Using Platform</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-box">
+                        <h3 class="stats-number">92%</h3>
+                        <p class="text-muted">Prediction Accuracy</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-box">
+                        <h3 class="stats-number">15</h3>
+                        <p class="text-muted">Regional Languages</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Left Column - Dashboard -->
+                <div class="col-lg-8">
+                    <!-- Soil Health Dashboard -->
+                    <div class="soil-dashboard mb-4" data-aos="fade-right">
+                        <h3 class="section-title"><i class="fas fa-seedling me-2 text-success"></i>Soil Health Dashboard</h3>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Soil pH Level</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <h2 class="display-4 text-center text-primary">6.8</h2>
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 75%"></div>
+                                        </div>
+                                        <p class="text-center mb-0"><i class="fas fa-check-circle text-success me-1"></i> Optimal for most crops</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Moisture Content</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <h2 class="display-4 text-center text-info">42%</h2>
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar bg-info" role="progressbar" style="width: 42%"></div>
+                                        </div>
+                                        <p class="text-center mb-0"><i class="fas fa-exclamation-triangle text-warning me-1"></i> Irrigation recommended</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 class="mb-3">Nutrient Levels</h4>
+                        <canvas id="soilNutrientsChart" height="150"></canvas>
+                    </div>
+                    
+                    <!-- Weather & Prediction -->
+                    <div class="row">
+                        <div class="col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-cloud-sun-rain me-2"></i>Weather Forecast</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <div class="text-center">
+                                            <p class="mb-1">Today</p>
+                                            <i class="fas fa-sun weather-icon text-warning"></i>
+                                            <p>28°C</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <p class="mb-1">Tomorrow</p>
+                                            <i class="fas fa-cloud-sun weather-icon text-secondary"></i>
+                                            <p>26°C</p>
+                                        </div>
+                                        <div class="text-center">
+                                            <p class="mb-1">Wed</p>
+                                            <i class="fas fa-cloud-rain weather-icon text-primary"></i>
+                                            <p>24°C</p>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-1"></i> Next rainfall expected in 2 days - ideal for planting
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Yield Prediction</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h4 class="text-center">Wheat: 4.2 tons/acre</h4>
+                                    <canvas id="yieldPredictionChart" height="200"></canvas>
+                                    <p class="text-center text-muted mt-2">Expected 12% increase from previous season</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recommendations -->
+                    <div class="dashboard-widget mb-4" data-aos="fade-up">
+                        <h3 class="section-title">Actionable Recommendations</h3>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-tint text-primary me-2"></i> Irrigation</h5>
+                                        <p>Increase watering by 15% for the next 10 days based on forecasted heat</p>
+                                        <span class="badge recommendation-badge bg-primary">Priority: High</span>
+                                        <span class="badge recommendation-badge bg-info">Time: Morning</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-seedling text-success me-2"></i> Fertilization</h5>
+                                        <p>Apply nitrogen-based fertilizer in 2 stages: now and after 3 weeks</p>
+                                        <span class="badge recommendation-badge bg-success">Priority: Medium</span>
+                                        <span class="badge recommendation-badge bg-info">Amount: 5kg/acre</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-bug text-warning me-2"></i> Pest Control</h5>
+                                        <p>Monitor for aphids. Apply neem oil treatment if detected</p>
+                                        <span class="badge recommendation-badge bg-warning">Priority: Low</span>
+                                        <span class="badge recommendation-badge bg-info">Organic Solution</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-calendar-alt text-info me-2"></i> Planting Schedule</h5>
+                                        <p>Optimal planting window: Oct 15-25 based on soil temperature</p>
+                                        <span class="badge recommendation-badge bg-primary">Priority: High</span>
+                                        <span class="badge recommendation-badge bg-info">Duration: 10 days</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                </div>
+                
+                <!-- Right Column - Recommendations & Chat -->
+                <div class="col-lg-4">
+                    <!-- Crop Recommendations -->
+                    <div class="card mb-4" data-aos="fade-left">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-lightbulb text-warning me-2"></i>Recommended Crops</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="card crop-card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <h5>Wheat</h5>
+                                        <span class="sustainability-score">88% Match</span>
+                                    </div>
+                                    <p class="mb-1">Estimated yield: 4.2 tons/acre</p>
+                                    <p class="mb-1">Profit potential: ₹42,000/acre</p>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: 88%"></div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <span class="risk-indicator risk-low"></span> Low pest risk
+                                        <span class="risk-indicator risk-medium ms-3"></span> Medium water need
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card crop-card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <h5>Corn</h5>
+                                        <span class="sustainability-score">79% Match</span>
+                                    </div>
+                                    <p class="mb-1">Estimated yield: 3.8 tons/acre</p>
+                                    <p class="mb-1">Profit potential: ₹38,500/acre</p>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 79%"></div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <span class="risk-indicator risk-medium"></span> Medium pest risk
+                                        <span class="risk-indicator risk-high ms-3"></span> High water need
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card crop-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <h5>Soybean</h5>
+                                        <span class="sustainability-score">72% Match</span>
+                                    </div>
+                                    <p class="mb-1">Estimated yield: 2.6 tons/acre</p>
+                                    <p class="mb-1">Profit potential: ₹41,600/acre</p>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar bg-warning" role="progressbar" style="width: 72%"></div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <span class="risk-indicator risk-low"></span> Low pest risk
+                                        <span class="risk-indicator risk-low ms-3"></span> Low water need
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Market Trends -->
+                    <div class="card mb-4" data-aos="fade-left" data-aos-delay="100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Market Trends</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center market-trend">
+                                    Wheat
+                                    <div>
+                                        <span class="badge bg-success">₹2,100/qt</span>
+                                        <small class="text-success"><i class="fas fa-arrow-up"></i> 5.2%</small>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center market-trend">
+                                    Rice
+                                    <div>
+                                        <span class="badge bg-danger">₹1,850/qt</span>
+                                        <small class="text-danger"><i class="fas fa-arrow-down"></i> 2.7%</small>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center market-trend">
+                                    Corn
+                                    <div>
+                                        <span class="badge bg-success">₹1,750/qt</span>
+                                        <small class="text-success"><i class="fas fa-arrow-up"></i> 3.4%</small>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center market-trend">
+                                    Soybean
+                                    <div>
+                                        <span class="badge bg-success">₹3,200/qt</span>
+                                        <small class="text-success"><i class="fas fa-arrow-up"></i> 7.8%</small>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Assistant -->
+                    <div class="card" data-aos="fade-left" data-aos-delay="200">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-robot me-2"></i>AI Farming Assistant</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chat-container mb-3" id="chatContainer">
+                                <div class="chat-message bot-message">
+                                    <p class="mb-0">Hello! I'm your farming assistant. How can I help you today?</p>
+                                </div>
+                                <div class="chat-message user-message">
+                                    <p class="mb-0">What's the best time to plant wheat in my area?</p>
+                                </div>
+                                <div class="chat-message bot-message">
+                                    <p class="mb-0">Based on your location and current soil conditions, the ideal time is between Nov 10-20. Would you like me to analyze your soil data for more specific recommendations?</p>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Ask about crops, weather, soil..." id="chatInput">
+                                <button class="btn btn-success" id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+                            </div>
+                            <div class="text-center mt-2">
+                                <button class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-microphone"></i> Voice</button>
+                                <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-image"></i> Upload Image</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="py-5 mt-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-4 mb-4">
+                        <h5><i class="fas fa-seedling me-2"></i>AgriSmart Predict</h5>
+                        <p>AI-powered agricultural decision support system for farmers worldwide. Increasing productivity through data-driven insights.</p>
+                        <div class="d-flex mt-3">
+                            <a href="#" class="text-white me-3"><i class="fab fa-facebook-f fa-lg"></i></a>
+                            <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                            <a href="#" class="text-white me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                            <a href="#" class="text-white"><i class="fab fa-linkedin-in fa-lg"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 mb-4">
+                        <h5>Quick Links</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="#" class="text-white">Home</a></li>
+                            <li><a href="#" class="text-white">Features</a></li>
+                            <li><a href="#" class="text-white">Pricing</a></li>
+                            <li><a href="#" class="text-white">Case Studies</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3 col-md-4 mb-4">
+                        <h5>Resources</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="#" class="text-white">Blog</a></li>
+                            <li><a href="#" class="text-white">FAQs</a></li>
+                            <li><a href="#" class="text-white">Documentation</a></li>
+                            <li><a href="#" class="text-white">Support</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3 col-md-4 mb-4">
+                        <h5>Contact Us</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-envelope me-2"></i> support@agripredict.com</li>
+                            <li><i class="fas fa-phone me-2"></i> +1 (555) 123-4567</li>
+                            <li><i class="fas fa-map-marker-alt me-2"></i> Pune, India</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <p class="text-center mb-0">© 2023 AgriSmart Predict. All rights reserved. | <a href="#" class="text-white">Privacy Policy</a> | <a href="#" class="text-white">Terms of Service</a></p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Dashboard Page Content -->
+    <div id="dashboard-page">
+        <div class="dashboard-header">
+            <div class="dashboard-container">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-seedling"></i>
+                        <span>FarmAI Dashboard</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">RS</div>
+                        <span>Rahul Sharma</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-container">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon soil-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="stat-value">7.2 pH</div>
+                    <div class="stat-label">Soil Acidity</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon weather-icon-small">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <div class="stat-value">28°C</div>
+                    <div class="stat-label">Current Temperature</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon crop-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="stat-value">Wheat</div>
+                    <div class="stat-label">Recommended Crop</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon market-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-value">₹2,150/qtl</div>
+                    <div class="stat-label">Wheat Market Price</div>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <div class="dashboard-sidebar">
+                    <ul class="sidebar-menu">
+                        <li><a href="#" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li><a href="#"><i class="fas fa-seedling"></i> Crop Advisory</a></li>
+                        <li><a href="#"><i class="fas fa-cloud-sun-rain"></i> Weather Forecast</a></li>
+                        <li><a href="#"><i class="fas fa-chart-line"></i> Market Trends</a></li>
+                        <li><a href="#"><i class="fas fa-cogs"></i> Soil Health</a></li>
+                        <li><a href="#"><i class="fas fa-disease"></i> Disease Detection</a></li>
+                        <li><a href="#"><i class="fas fa-book"></i> Resources</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Support</a></li>
+                        <li><a href="#" data-page="landing-page"><i class="fas fa-arrow-left"></i> Back to Home</a></li>
+                    </ul>
+                    
+                    <div class="language-selector-dash">
+                        <span>Language:</span>
+                        <button class="language-btn active">English</button>
+                        <button class="language-btn">हिंदी</button>
+                        <button class="language-btn">தமிழ்</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-main">
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h3 class="dashboard-card-title">Soil Health Monitoring</h3>
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="dashboard-card-content">
+                            <canvas id="soilChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h3 class="dashboard-card-title">Weather Forecast</h3>
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="dashboard-card-content">
+                            <canvas id="weatherChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card dashboard-full-width">
+                        <div class="dashboard-card-header">
+                            <h3 class="dashboard-card-title">Crop Recommendations</h3>
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="dashboard-card-content">
+                            <canvas id="cropChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h3 class="dashboard-card-title">Market Price Trends</h3>
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="dashboard-card-content">
+                            <canvas id="marketChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h3 class="dashboard-card-title">AI Recommendations</h3>
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="dashboard-card-content">
+                            <div class="recommendation-card">
+                                <h4>Optimal Planting Time</h4>
+                                <p>Based on current soil conditions and weather forecast, the optimal time for planting wheat is between November 5-15.</p>
+                            </div>
+                            <div class="recommendation-card">
+                                <h4>Fertilizer Advice</h4>
+                                <p>Your soil test indicates a need for additional nitrogen. Apply 50kg/hectare of urea before planting.</p>
+                            </div>
+                            <div class="recommendation-card">
+                                <h4>Irrigation Schedule</h4>
+                                <p>With limited rainfall expected, schedule irrigation every 10 days during the growth phase.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Page Content -->
+    <div id="recommendations-page">
+        <div class="container py-4">
+            <div class="recommendations-header">
+                <div class="recommendations-logo">
+                    <i class="fas fa-seedling"></i>
+                    <h1>FarmSmart Advisor</h1>
+                </div>
+                <div class="recommendations-language-selector">
+                    <span>Language:</span>
+                    <select id="language-select">
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="sw">Kiswahili</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="recommendations-main-content">
+                <div class="recommendations-input-section">
+                    <h2>Enter Farm Details</h2>
+                    <div class="recommendations-input-group">
+                        <label for="location">Location/Region</label>
+                        <input type="text" id="location" placeholder="Enter your location">
+                    </div>
+                    <div class="recommendations-input-group">
+                        <label for="soil-type">Soil Type</label>
+                        <select id="soil-type">
+                            <option value="">Select soil type</option>
+                            <option value="loamy">Loamy</option>
+                            <option value="clay">Clay</option>
+                            <option value="sandy">Sandy</option>
+                            <option value="silt">Silt</option>
+                        </select>
+                    </div>
+                    <div class="recommendations-input-group">
+                        <label for="crop-season">Crop Season</label>
+                        <select id="crop-season">
+                            <option value="">Select season</option>
+                            <option value="spring">Spring</option>
+                            <option value="summer">Summer</option>
+                            <option value="monsoon">Monsoon</option>
+                            <option value="winter">Winter</option>
+                        </select>
+                    </div>
+                    <div class="recommendations-input-group">
+                        <label for="water-availability">Water Availability</label>
+                        <select id="water-availability">
+                            <option value="">Select water availability</option>
+                            <option value="high">High (Regular irrigation)</option>
+                            <option value="medium">Medium (Limited irrigation)</option>
+                            <option value="low">Low (Rain-fed only)</option>
+                        </select>
+                    </div>
+                    <div class="recommendations-input-group">
+                        <label for="farm-size">Farm Size (acres)</label>
+                        <input type="number" id="farm-size" placeholder="Enter farm size">
+                    </div>
+                    <button class="recommendations-btn" id="get-recommendations">
+                        <i class="fas fa-calculator"></i> Get Recommendations
+                    </button>
+                </div>
+                
+                <div class="recommendations-results-section">
+                    <div class="recommendations-results-header">
+                        <h2>Recommended Crops</h2>
+                        <div class="recommendations-filter-options">
+                            <select id="sort-by">
+                                <option value="profit">Sort by: Profit</option>
+                                <option value="yield">Sort by: Yield</option>
+                                <option value="sustainability">Sort by: Sustainability</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="crop-recommendations">
+                        <div class="recommendations-crop-card">
+                            <img src="https://images.unsplash.com/photo-1592913401258-19770252b3a3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80" alt="Maize" class="recommendations-crop-image">
+                            <div class="recommendations-crop-details">
+                                <h3 class="recommendations-crop-name">Maize (Corn)</h3>
+                                <div class="recommendations-crop-metrics">
+                                    <div class="recommendations-metric recommendations-yield">
+                                        <div class="recommendations-metric-value">8.2 t/ha</div>
+                                        <div class="recommendations-metric-label">Expected Yield</div>
+                                    </div>
+                                    <div class="recommendations-metric recommendations-profit">
+                                        <div class="recommendations-metric-value">$1,240</div>
+                                        <div class="recommendations-metric-label">Estimated Profit</div>
+                                    </div>
+                                    <div class="recommendations-metric recommendations-sustainability">
+                                        <div class="recommendations-metric-value">82%</div>
+                                        <div class="recommendations-metric-label">Sustainability Score</div>
+                                    </div>
+                                </div>
+                                <p>Maize is well-suited for your soil conditions and season. Requires moderate water and proper fertilization.</p>
+                                <div class="recommendations-crop-actions">
+                                    <button class="recommendations-action-btn recommendations-details-btn">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </button>
+                                    <button class="recommendations-action-btn recommendations-save-btn">
+                                        <i class="fas fa-bookmark"></i> Save
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendations-crop-card">
+                            <img src="https://images.unsplash.com/photo-1590172205846-793e57d2b2de?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80" alt="Soybeans" class="recommendations-crop-image">
+                            <div class="recommendations-crop-details">
+                                <h3 class="recommendations-crop-name">Soybeans</h3>
+                                <div class="recommendations-crop-metrics">
+                                    <div class="recommendations-metric recommendations-yield">
+                                        <div class="recommendations-metric-value">3.5 t/ha</div>
+                                        <div class="recommendations-metric-label">Expected Yield</div>
+                                    </div>
+                                    <div class="recommendations-metric recommendations-profit">
+                                        <div class="recommendations-metric-value">$980</div>
+                                        <div class="recommendations-metric-label">Estimated Profit</div>
+                                    </div>
+                                    <div class="recommendations-metric recommendations-sustainability">
+                                        <div class="recommendations-metric-value">89%</div>
+                                        <div class="recommendations-metric-label">Sustainability Score</div>
+                                    </div>
+                                </div>
+                                <p>Soybeans are ideal for crop rotation, improving soil health. They have good market demand and require less water.</p>
+                                <div class="recommendations-crop-actions">
+                                    <button class="recommendations-action-btn recommendations-details-btn">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </button>
+                                    <button class="recommendations-action-btn recommendations-save-btn">
+                                        <i class="fas fa-bookmark"></i> Save
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendations-crop-card">
+                            <img src="">
+                            <div class="recommendations-crop-details">
+                                <h3 class="recommendations-crop-name">Wheat</h3>
+                                <div class="recommendations-crop-metrics">
+                                    <div class="recommendations-metric recommendations-yield">
+                                        <div class="recommendations-metric-value">4.8 t/ha</div>
+                                        <div class="recommendations-metric-label">Expected Yield</div>
+                                    </div>
+                                    <div class="recommendations-metric recommendations-profit">
+                                        <div class="recommendations-metric-value">$1,120</div>
+                                        <div class="recommendations-metric-label">Estimated Profit</div>
+                                    </div>
+                                    <div class="recommendations-metric recommendations-sustainability">
+                                        <div class="recommendations-metric-value">85%</div>
+                                        <div class="recommendations-metric-label">Sustainability Score</div>
+                                    </div>
+                                </div>
+                                <p>Wheat is a staple crop with consistent market demand. Suitable for your region with proper irrigation management.</p>
+                                <div class="recommendations-crop-actions">
+                                    <button class="recommendations-action-btn recommendations-details-btn">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </button>
+                                    <button class="recommendations-action-btn recommendations-save-btn">
+                                        <i class="fas fa-bookmark"></i> Save
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="recommendations-footer">
+                <p>FarmSmart Advisor - AI-powered crop recommendations for sustainable farming</p>
+                <p>© 2023 AgriSmart Predict | Data updates periodically | Works offline</p>
+            </div>
+            
+            <div class="recommendations-offline-indicator">
+                <i class="fas fa-wifi"></i>
+                <span>Offline Mode Active</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize AOS animations
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // Soil Nutrients Chart
+        const ctx = document.getElementById('soilNutrientsChart').getContext('2d');
+        const soilChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Nitrogen', 'Phosphorus', 'Potassium', 'Calcium', 'Magnesium'],
+                datasets: [{
+                    label: 'Nutrient Level (mg/kg)',
+                    data: [45, 30, 55, 40, 35],
+                    backgroundColor: [
+                        'rgba(46, 125, 50, 0.7)',
+                        'rgba(139, 195, 74, 0.7)',
+                        'rgba(174, 213, 129, 0.7)',
+                        'rgba(220, 237, 200, 0.7)',
+                        'rgba(27, 94, 32, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(46, 125, 50, 1)',
+                        'rgba(139, 195, 74, 1)',
+                        'rgba(174, 213, 129, 1)',
+                        'rgba(220, 237, 200, 1)',
+                        'rgba(27, 94, 32, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Concentration (mg/kg)'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // Yield Prediction Chart
+        const yieldCtx = document.getElementById('yieldPredictionChart').getContext('2d');
+        const yieldChart = new Chart(yieldCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                datasets: [{
+                    label: 'Predicted Yield',
+                    data: [1.2, 1.8, 2.5, 3.2, 3.7, 4.2],
+                    borderColor: 'rgba(46, 125, 50, 1)',
+                    backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Tons per Acre'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        // Dashboard Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Soil Health Chart
+            const soilCtx = document.getElementById('soilChart').getContext('2d');
+            const soilDashboardChart = new Chart(soilCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['pH Level', 'Nitrogen', 'Phosphorus', 'Potassium', 'Moisture', 'Organic Matter'],
+                    datasets: [{
+                        label: 'Current Soil Health',
+                        data: [7.2, 65, 45, 52, 38, 3.2],
+                        backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        pointBackgroundColor: 'rgba(76, 175, 80, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(76, 175, 80, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+            
+            // Weather Forecast Chart
+            const weatherCtx = document.getElementById('weatherChart').getContext('2d');
+            const weatherDashboardChart = new Chart(weatherCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Today', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Temperature (°C)',
+                        data: [28, 30, 32, 31, 29, 28, 27],
+                        backgroundColor: 'rgba(33, 150, 243, 0.2)',
+                        borderColor: 'rgba(33, 150, 243, 1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Rainfall (mm)',
+                        data: [0, 0, 2, 5, 8, 3, 0],
+                        backgroundColor: 'rgba(3, 169, 244, 0.2)',
+                        borderColor: 'rgba(3, 169, 244, 1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Crop Recommendation Chart
+            const cropCtx = document.getElementById('cropChart').getContext('2d');
+            const cropDashboardChart = new Chart(cropCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Wheat', 'Rice', 'Corn', 'Soybean', 'Cotton'],
+                    datasets: [{
+                        label: 'Expected Yield (kg/hectare)',
+                        data: [4200, 3800, 5100, 2900, 2100],
+                        backgroundColor: 'rgba(255, 160, 0, 0.7)',
+                    },
+                    {
+                        label: 'Profit Margin (%)',
+                        data: [32, 28, 35, 22, 18],
+                        backgroundColor: 'rgba(76, 175, 80, 0.7)',
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Market Price Chart
+            const marketCtx = document.getElementById('marketChart').getContext('2d');
+            const marketDashboardChart = new Chart(marketCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Wheat (₹/quintal)',
+                        data: [1950, 1975, 2020, 2050, 2080, 2100, 2120, 2150, 2140, 2130, 2150, 2180],
+                        borderColor: 'rgba(255, 160, 0, 1)',
+                        tension: 0.4,
+                        fill: false
+                    },
+                    {
+                        label: 'Rice (₹/quintal)',
+                        data: [1850, 1870, 1920, 1950, 1980, 2020, 2050, 2080, 2070, 2060, 2080, 2100],
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+            
+            // Language selector functionality
+            const languageButtons = document.querySelectorAll('.language-btn');
+            languageButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    languageButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    // In a real app, this would change the language of the interface
+                    alert('Language changed to ' + this.textContent);
+                });
+            });
+        });
+
+        // Simulated chat functionality
+        document.getElementById('sendMessage').addEventListener('click', function() {
+            const input = document.getElementById('chatInput');
+            if (input.value.trim() !== '') {
+                const chatContainer = document.getElementById('chatContainer');
+                
+                // Add user message
+                const userMessage = document.createElement('div');
+                userMessage.className = 'chat-message user-message';
+                userMessage.innerHTML = `<p class="mb-0">${input.value}</p>`;
+                chatContainer.appendChild(userMessage);
+                
+                // Simulate bot response after a short delay
+                setTimeout(() => {
+                    const botMessage = document.createElement('div');
+                    botMessage.className = 'chat-message bot-message';
+                    
+                    // Simple response logic based on keywords
+                    if (input.value.toLowerCase().includes('weather')) {
+                        botMessage.innerHTML = '<p class="mb-0">The weather forecast for your region shows mild temperatures with some rain expected in 3 days. Ideal conditions for most crops.</p>';
+                    } else if (input.value.toLowerCase().includes('soil') || input.value.toLowerCase().includes('ph')) {
+                        botMessage.innerHTML = '<p class="mb-0">Your soil pH is currently at 6.8 which is optimal for most crops. Nutrient levels are good, but phosphorus could be slightly improved.</p>';
+                    } else if (input.value.toLowerCase().includes('pest') || input.value.toLowerCase().includes('insect')) {
+                        botMessage.innerHTML = '<p class="mb-0">Based on regional data, there\'s a moderate risk of aphids this season. I recommend weekly monitoring and organic neem oil treatment if detected.</p>';
+                    } else if (input.value.toLowerCase().includes('crop') || input.value.toLowerCase().includes('plant')) {
+                        botMessage.innerHTML = '<p class="mb-0">Based on your soil conditions and weather forecast, I recommend planting wheat or corn this season for optimal yield.</p>';
+                    } else {
+                        botMessage.innerHTML = '<p class="mb-0">Thanks for your question. I\'m analyzing your farm data to provide the most accurate recommendation for your specific conditions.</p>';
+                    }
+                    
+                    chatContainer.appendChild(botMessage);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 1000);
+                
+                input.value = '';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        });
+
+        // Allow sending message with Enter key
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('sendMessage').click();
+            }
+        });
+
+        // Simulate live data updates
+        function updateLiveData() {
+            // Simulate changing data
+            const pHValue = (6.5 + Math.random() * 0.6).toFixed(1);
+            const pHElement = document.querySelector('.card-body h2.text-primary');
+            if (pHElement) {
+                pHElement.textContent = pHValue;
+                
+                // Animate the change
+                pHElement.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    pHElement.style.transform = 'scale(1)';
+                }, 300);
+            }
+            
+            const moistureValue = Math.floor(30 + Math.random() * 25);
+            const moistureElement = document.querySelector('.card-body h2.text-info');
+            if (moistureElement) {
+                moistureElement.textContent = moistureValue + '%';
+                
+                // Animate the change
+                moistureElement.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    moistureElement.style.transform = 'scale(1)';
+                }, 300);
+                
+                document.querySelector('.progress-bar.bg-info').style.width = moistureValue + '%';
+            }
+            
+            // Update notification badge with random number
+            const badge = document.querySelector('.notification-badge');
+            if (badge) {
+                badge.textContent = Math.floor(1 + Math.random() * 5);
+                
+                // Animate the badge
+                badge.style.transform = 'scale(1.3)';
+                setTimeout(() => {
+                    badge.style.transform = 'scale(1)';
+                }, 300);
+            }
+            
+            // Update market trends with random changes
+            const marketItems = document.querySelectorAll('.market-trend');
+            marketItems.forEach(item => {
+                const changeElement = item.querySelector('.text-success, .text-danger');
+                if (changeElement) {
+                    const isPositive = Math.random() > 0.5;
+                    const changePercent = (Math.random() * 5).toFixed(1);
+                    
+                    if (isPositive) {
+                        changeElement.className = 'text-success';
+                        changeElement.innerHTML = '<i class="fas fa-arrow-up"></i> ' + changePercent + '%';
+                    } else {
+                        changeElement.className = 'text-danger';
+                        changeElement.innerHTML = '<i class="fas fa-arrow-down"></i> ' + changePercent + '%';
+                    }
+                }
+            });
+        }
+
+        // Update data every 30 seconds
+        setInterval(updateLiveData, 30000);
+
+        // Simulate voice input
+        const voiceBtn = document.querySelectorAll('.btn-outline-secondary')[0];
+        if (voiceBtn) {
+            voiceBtn.addEventListener('click', function() {
+                const speech = new SpeechSynthesisUtterance("Voice input activated. Please speak clearly after the beep.");
+                window.speechSynthesis.speak(speech);
+                
+                // Show visual feedback
+                this.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Listening';
+                this.classList.add('btn-danger');
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-microphone"></i> Voice';
+                    this.classList.remove('btn-danger');
+                }, 3000);
+            });
+        }
+
+        // Add scroll animation to navbar
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.padding = '0.5rem 0';
+                navbar.style.boxShadow = '0 4px 18px rgba(0, 0, 0, 0.2)';
+            } else {
+                navbar.style.padding = '';
+                navbar.style.boxShadow = '0 4px 18px rgba(0, 0, 0, 0.15)';
+            }
+        });
+
+        // Page navigation functionality
+        document.querySelectorAll('a[data-page]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetPage = this.getAttribute('data-page');
+                
+                // Hide all pages
+                document.querySelectorAll('[id$="-page"]').forEach(page => {
+                    page.style.display = 'none';
+                });
+                
+                // Show the target page
+                document.getElementById(targetPage).style.display = 'block';
+                
+                // Update active navigation link
+                document.querySelectorAll('.nav-link').forEach(navLink => {
+                    navLink.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+            });
+        });
+
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+        // Recommendations page functionality
+        document.getElementById('language-select').addEventListener('change', function() {
+            const lang = this.value;
+            alert(`Language changed to ${this.options[this.selectedIndex].text}. Full multilingual support would be implemented in the complete application.`);
+        });
+        
+        // Get Recommendations button handler
+        document.getElementById('get-recommendations').addEventListener('click', function() {
+            alert('Analyzing your farm data... Recommendations would be generated based on your inputs using our AI model.');
+        });
+        
+        // Sort functionality
+        document.getElementById('sort-by').addEventListener('change', function() {
+            alert(`Sorting recommendations by: ${this.options[this.selectedIndex].text}`);
+        });
+        
+        // Action buttons
+        document.querySelectorAll('.recommendations-details-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const cropName = this.closest('.recommendations-crop-details').querySelector('.recommendations-crop-name').textContent;
+                alert(`Showing detailed analysis for ${cropName}`);
+            });
+        });
+        
+        document.querySelectorAll('.recommendations-save-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const cropName = this.closest('.recommendations-crop-details').querySelector('.recommendations-crop-name').textContent;
+                alert(`${cropName} has been saved to your favorites!`);
+            });
+        });
+    </script>
+</body>
+</html>

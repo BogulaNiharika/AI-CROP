@@ -1,0 +1,158 @@
+/* General */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+  min-height: 100vh;
+  color: #000;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+h2, h3 {
+  margin-top: 0;
+}
+
+/* Login Box */
+#loginBox {
+  max-width: 320px;
+  margin: 100px auto;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+input, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+input, textarea {
+  background: #fff;
+  color: #333;
+}
+
+button {
+  background: #ffd700;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #f5c400;
+}
+
+.error {
+  color:#ff6666;
+}
+
+/* Navbar */
+#navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.nav-buttons button {
+  margin-left: 6px;
+  background: transparent;
+  color: #fff;
+  border: 1px solid #fff;
+}
+
+.nav-buttons button.active {
+  background: #ffd700;
+  color: #000;
+  border: none;
+}
+
+.nav-buttons .logout {
+  background:#ff4d4d;
+  color:#fff;
+  border:none;
+}
+
+/* Sections */
+.section {
+  display: none;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Chat */
+.chat-box {
+  max-height: 200px;
+  overflow-y: auto;
+  background: #f5f5f5;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.chat-message {
+  margin: 6px 0;
+}
+
+.bot {
+  text-align: left;
+}
+.user {
+  text-align: right;
+}
+.bot span {
+  display: inline-block;
+  background: #d1e7dd;
+  color: #0f5132;
+  padding: 8px 14px;
+  border-radius: 16px;
+}
+.user span {
+  display: inline-block;
+  background: #ffe066;
+  color: #664d03;
+  padding: 8px 14px;
+  border-radius: 16px;
+}
+
+/* Forum posts */
+.forum-post {
+  border: 1px solid #ffd700;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  background-color: #fffbea;
+}
+.time {
+  font-size:10px;
+  color:#666;
+  margin-top:6px;
+}
+
+/* Links in resources */
+.section a {
+  color: #f5a623;
+  text-decoration: none;
+}
+.section a:hover {
+  text-decoration: underline;
+}
